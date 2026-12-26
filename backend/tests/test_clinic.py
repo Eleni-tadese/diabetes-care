@@ -35,7 +35,8 @@ TUE_9 = "2027-01-05T09:00:00"
 def no_real_email(monkeypatch):
     """The tests must never use the real email account from .env. With these
     settings removed, email is "not set up" unless a test fakes it."""
-    for name in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM"):
+    for name in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM",
+                 "BREVO_API_KEY"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -909,3 +910,34 @@ def test_backend_serves_the_built_website(tmp_path, monkeypatch):
     assert web.get("/api/health").json["status"] == "ok"           # the API still answers
     missing = web.get("/api/nothing-here")
     assert missing.status_code == 404 and missing.json["error"] == "not_found"
+
+
+def test_brevo_is_used_when_its_key_is_present(monkeypatch):
+    """No real request leaves the computer: urlopen is replaced by a fake that
+    only records what would have been sent."""
+    import json
+    import mailer
+    sent = []
+
+    class Answer:
+        def close(self):
+            pass
+
+    def fake_urlopen(request, timeout=None):
+        sent.append(request)
+        return Answer()
+
+    monkeypatch.setattr(mailer.urllib.request, "urlopen", fake_urlopen)
+    assert not mailer.is_configured()
+    monkeypatch.setenv("BREVO_API_KEY", "test-key")
+    monkeypatch.setenv("MAIL_FROM", "Diabetes Care clinic@example.com")
+    assert mailer.is_configured()
+
+    mailer._send_now("helen@example.com", "Your code", "123456")
+    assert len(sent) == 1
+    assert sent[0].full_url == mailer.BREVO_URL
+    assert sent[0].get_header("Api-key") == "test-key"
+    letter = json.loads(sent[0].data)
+    assert letter["sender"] == {"name": "Diabetes Care", "email": "clinic@example.com"}
+    assert letter["to"] == [{"email": "helen@example.com"}]
+    assert letter["subject"] == "Your code" and letter["textContent"] == "123456"

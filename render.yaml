@@ -19,3 +19,7 @@ services:
       # 1 shows the Demo page (move the clock forward). Use 0 for real use.
       - key: DEMO_MODE
         value: "1"
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

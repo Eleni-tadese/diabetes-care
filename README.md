@@ -78,6 +78,8 @@ Accounts can carry an email address (asked for at registration, editable under *
 
 To switch email on, fill in the `SMTP_...` and `MAIL_FROM` lines in `backend/.env` and restart the backend. With Gmail use host `smtp.gmail.com`, port `587` and an app password.
 
+The online copy on Render cannot send that way (free hosting blocks it). There the settings are `BREVO_API_KEY` (a key from brevo.com) and `MAIL_FROM`, entered on Render's *Environment* page; the address in `MAIL_FROM` must be a verified sender in Brevo.
+
 ## Patient details
 
 Patients have an optional gender and age. The age is stored as a year of birth, so it stays right over time. The Patients page filters by gender, age group and whether the patient has a login; the Accounts page filters by role and status.
