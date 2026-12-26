@@ -1,0 +1,21 @@
+# Tells Render how to run this project. Render reads this file when you
+# choose "New > Blueprint" and point it at the repository.
+services:
+  - type: web
+    name: diabetes-care
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    region: frankfurt          # next to the database, so pages are fast
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # "sync: false" means: the value is NOT stored in this file. Render asks
+      # you to type it in once, and keeps it private.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      # 1 shows the Demo page (move the clock forward). Use 0 for real use.
+      - key: DEMO_MODE
+        value: "1"

@@ -1,0 +1,11 @@
+# Left out of the build: secrets, installed libraries, local data, tests.
+**/.env
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/clinic.db
+backend/tests
+docs
+*.md

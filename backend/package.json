@@ -1,0 +1,13 @@
+{
+  "name": "clinic-backend",
+  "private": true,
+  "description": "Shortcuts so the Python backend starts the same way as the React frontend.",
+  "scripts": {
+    "setup": "python -m venv .venv && .venv\\Scripts\\python -m pip install --disable-pip-version-check -r requirements.txt",
+    "dev": ".venv\\Scripts\\python app.py",
+    "test": ".venv\\Scripts\\python -m pytest -q",
+    "reset-data": ".venv\\Scripts\\python setup.py reset",
+    "create-admin": ".venv\\Scripts\\python setup.py admin",
+    "demo-data": ".venv\\Scripts\\python seed.py"
+  }
+}

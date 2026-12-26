@@ -1,0 +1,9 @@
+Flask==3.1.*
+Flask-SQLAlchemy==3.1.*
+Flask-JWT-Extended==4.*
+psycopg[binary]==3.*
+python-dotenv==1.*
+APScheduler==3.*
+pytest==8.*
+tzdata
+gunicorn==23.*; sys_platform != "win32"

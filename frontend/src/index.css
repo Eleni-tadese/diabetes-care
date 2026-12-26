@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/* Fonts and icons from the Stitch design, installed with npm so the site
+   also works without internet. */
+@import "@fontsource-variable/noto-sans/wght.css";
+@import "@fontsource-variable/noto-sans-ethiopic/wght.css";
+/* The serif pair used for the big headline on the landing page. */
+@import "@fontsource-variable/noto-serif/wght.css";
+@import "@fontsource-variable/noto-serif/wght-italic.css";
+@import "@fontsource-variable/noto-serif-ethiopic/wght.css";
+@import "material-symbols/outlined.css";
+
+/* The design system from Stitch.
+   Each line creates Tailwind classes: --color-soft-blue gives bg-soft-blue,
+   text-soft-blue, border-soft-blue and so on. */
+@theme {
+  /* Each list names the Latin font first, then its Ethiopic (Amharic) partner
+     from the same family. The browser takes each letter from the first font
+     that contains it, so English and Amharic share one look and one size. */
+  --font-sans: "Noto Sans Variable", "Noto Sans Ethiopic Variable", "Segoe UI", "Ebrima", sans-serif;
+  --font-serif: "Noto Serif Variable", "Noto Serif Ethiopic Variable", Georgia, serif;
+
+  /* Brand colours */
+  --color-soft-blue: #d8e2ff;              /* secondary buttons, badges */
+  --color-on-soft-blue: #001a42;
+  --color-blue-tint: #edf0ff;              /* highlighted cards */
+  --color-on-blue-tint: #002e6a;
+  --color-primary-container: #9cf2e8;
+  --color-on-primary-container: #00201d;
+  --color-deep: #003733;                   /* dark teal: footer, behind photos */
+  --color-danger-container: #ffdad6;       /* the emergency notice */
+  --color-on-danger-container: #93000a;
+
+  /* Neutrals. The pages use Tailwind's "slate" names; here those names are
+     pointed at the design's greys, so every page picks them up. */
+  --color-slate-50: #f1f4f3;               /* card background */
+  --color-slate-100: #e0e3e1;              /* dividers, tracks */
+  --color-slate-200: #bdc9c6;              /* borders */
+  --color-slate-300: #bdc9c6;
+  --color-slate-400: #6e7977;
+  --color-slate-500: #56615f;              /* small secondary text */
+  --color-slate-600: #3e4947;              /* secondary text */
+  --color-slate-700: #3e4947;
+  --color-slate-800: #181c1c;              /* main text */
+  --color-slate-900: #181c1c;
+
+  /* Corner rounding: 12px for buttons and inputs, 16px for cards. */
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+body {
+  @apply bg-white text-slate-900 antialiased;
+}
+
+/* The soft teal-to-blue wash behind every page after login. It stays still
+   while the page scrolls, which is what makes the see-through menu and cards
+   look like glass. */
+.app-background {
+  background: linear-gradient(135deg, rgb(156 242 232 / 0.35), #ffffff 45%, rgb(216 226 255 / 0.6)) fixed;
+}
+
+/* Everything that can be clicked shows the hand cursor. (Browsers only do
+   this for links by default, so buttons and pickers are added here.) */
+button:not(:disabled),
+a[href],
+select,
+summary,
+label[for],
+input[type="checkbox"],
+input[type="radio"],
+input[type="date"],
+input[type="time"],
+[role="button"],
+[role="tab"] {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Menu links glide to their section instead of jumping. */
+html {
+  scroll-behavior: smooth;
+}
+
+/* --- Landing page motion ---------------------------------------------------
+   "rise": an element fades in while moving up a little. Used when the page
+   opens (with a small delay per element) and when a section scrolls into view. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 0.6s ease-out both;
+}
+/* A section waiting to scroll into view, and the same section once seen. */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+.reveal.seen {
+  opacity: 1;
+  transform: none;
+}
+/* A panel that slides in from the right when something is chosen. */
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: none; }
+}
+.slide-in {
+  animation: slide-in 0.35s ease-out both;
+}
+
+/* The photo in the carousel slowly zooms while it is showing. */
+@keyframes slow-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+.slow-zoom {
+  animation: slow-zoom 6s ease-out both;
+}
+/* Some people get dizzy from motion and switch it off in their system
+   settings. For them everything simply appears, with no movement. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise, .slow-zoom, .slide-in { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+

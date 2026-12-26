@@ -1,0 +1,14 @@
+# Never put these in a repository.
+
+# Secrets: database and email passwords
+.env
+
+# Installed libraries and build output (rebuilt by the setup commands)
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+
+# Local database file
+clinic.db
