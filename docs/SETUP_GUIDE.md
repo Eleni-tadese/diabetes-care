@@ -2,18 +2,20 @@
 
 This guide gets the Diabetes Care system running on a Windows computer that has never had it. It takes about 15 minutes, most of it waiting for downloads.
 
-## 1. Install two programs
+## 1. Install three programs
 
 | Program | Where to get it | During the install |
 |---|---|---|
 | **Node.js** (LTS version) | https://nodejs.org | Accept the defaults. |
+| **Git** | https://git-scm.com/download/win | Accept the defaults. |
 | **Python 3.12 or newer** | https://www.python.org/downloads/ | Tick **"Add python.exe to PATH"** on the first screen. This matters. |
 
 A code editor is optional. Cursor or VS Code both work.
 
-Check both installed: open a new terminal (press the Windows key, type `cmd`, press Enter) and run:
+Check they installed: open a new terminal (press the Windows key, type `cmd`, press Enter) and run:
 
 ```
+git --version
 node --version
 python --version
 ```
@@ -22,19 +24,17 @@ Each should print a version number. If `python` is "not recognized", reinstall P
 
 ## 2. Get the project folder
 
-There is no GitHub repository, so the folder is copied by hand (USB stick, or a zip sent by Telegram or email).
+Open a new terminal and run:
 
-**The person sending it** should leave out these folders, because they are large and are rebuilt in step 3:
+```
+cd /d D:\
+git clone https://github.com/Eleni-tadese/diabetes-care.git tsions_project
+cd tsions_project
+```
 
-- `backend\.venv`
-- `frontend\node_modules`
-- `frontend\dist`
-
-Without them the whole project is under 1 MB.
+This downloads the project into `D:\tsions_project`. (No `D:` drive? Use `cd /d C:\` instead.)
 
 **The file `backend\.env` is sent separately and privately.** It holds the database password and the email password. Never post it anywhere public. If you do not have it yet, the system still runs with a local database: see "Working without the shared database" below.
-
-Put the folder somewhere simple, for example `D:\tsions_project`.
 
 ## 3. Install the project's libraries
 
