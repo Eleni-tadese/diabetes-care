@@ -1,7 +1,10 @@
 // Small reusable pieces of page logic.
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MONTHS_AM, MONTHS_EN, PERIODS_AM, ethiopianTime, toEthiopian } from './ethiopian'
+import { MONTHS_AM, MONTHS_EN, MONTHS_OM, PERIODS_AM, PERIODS_OM, ethiopianTime, toEthiopian } from './ethiopian'
+
+// Sunday first, the way JavaScript numbers the days.
+const WEEKDAYS_OM = ['Dil', 'Wii', 'Kib', 'Roo', 'Kam', 'Jim', 'San']
 
 // Loads data when the page opens (and again whenever `deps` change).
 //   const { data, error, loading, reload } = useLoad(() => api('/doctors'))
@@ -55,6 +58,8 @@ export function useAction() {
 // head: the Ethiopian calendar and clock, and the Gregorian date with the
 // 24-hour time. The language decides which one comes first.
 //
+// (Afaan Oromo follows the Amharic order: Wii, Mudde 19, 2019 A.L.I. (28 Dec 2026).)
+//
 //                 English                                  Amharic
 //   day           Mon, 28 Dec 2026 (Tahsas 19, 2019 E.C.)   ሰኞ፣ ታኅሣሥ 19 ቀን 2019 ዓ.ም (28 Dec 2026)
 //   shortDay      Mon, 28 Dec (Tahsas 19)                   ሰኞ፣ ታኅሣሥ 19 (28 Dec)
@@ -64,33 +69,42 @@ export function useAction() {
 // Values come from the server as text: "2026-12-28" or "2026-12-28T08:30:00".
 export function useFormat() {
   const { i18n } = useTranslation()
-  const amharic = i18n.language === 'am'
+  const language = i18n.language
+  const amharic = language === 'am'
+  const oromo = language === 'om'
   const toDate = (value) => new Date(value.slice(0, 10) + 'T00:00:00')
   const gregorian = (value, options) => new Intl.DateTimeFormat('en-GB', options).format(toDate(value))
-  const weekday = (value) =>
-    new Intl.DateTimeFormat(amharic ? 'am-ET' : 'en-GB', { weekday: 'short' }).format(toDate(value))
+  // Afaan Oromo day names are written here, because not every browser knows them.
+  const weekday = (value) => oromo
+    ? WEEKDAYS_OM[toDate(value).getDay()]
+    : new Intl.DateTimeFormat(amharic ? 'am-ET' : 'en-GB', { weekday: 'short' }).format(toDate(value))
+  const months = amharic ? MONTHS_AM : oromo ? MONTHS_OM : MONTHS_EN
   const ethiopian = (value) => {
     const [year, month, day] = value.slice(0, 10).split('-').map(Number)
     const date = toEthiopian(year, month, day)
-    return { ...date, name: (amharic ? MONTHS_AM : MONTHS_EN)[date.month - 1] }
+    return { ...date, name: months[date.month - 1] }
   }
 
   // "08:30" -> both clocks. Also used for working hours, which have no date.
   const clock = (hhmm) => {
     const local = ethiopianTime(hhmm)
-    return amharic ? `${PERIODS_AM[local.part]} ${local.text} (${hhmm})` : `${hhmm} (${local.text} Eth.)`
+    if (amharic) return `${PERIODS_AM[local.part]} ${local.text} (${hhmm})`
+    if (oromo) return `${PERIODS_OM[local.part]} ${local.text} (${hhmm})`
+    return `${hhmm} (${local.text} Eth.)`
   }
   const day = (value) => {
     const e = ethiopian(value)
     const g = gregorian(value, { day: 'numeric', month: 'short', year: 'numeric' })
-    return amharic
-      ? `${weekday(value)}፣ ${e.name} ${e.day} ቀን ${e.year} ዓ.ም (${g})`
-      : `${weekday(value)}, ${g} (${e.name} ${e.day}, ${e.year} E.C.)`
+    if (amharic) return `${weekday(value)}፣ ${e.name} ${e.day} ቀን ${e.year} ዓ.ም (${g})`
+    if (oromo) return `${weekday(value)}, ${e.name} ${e.day}, ${e.year} A.L.I. (${g})`
+    return `${weekday(value)}, ${g} (${e.name} ${e.day}, ${e.year} E.C.)`
   }
   const shortDay = (value) => {
     const e = ethiopian(value)
     const g = gregorian(value, { day: 'numeric', month: 'short' })
-    return amharic ? `${weekday(value)}፣ ${e.name} ${e.day} (${g})` : `${weekday(value)}, ${g} (${e.name} ${e.day})`
+    if (amharic) return `${weekday(value)}፣ ${e.name} ${e.day} (${g})`
+    if (oromo) return `${weekday(value)}, ${e.name} ${e.day} (${g})`
+    return `${weekday(value)}, ${g} (${e.name} ${e.day})`
   }
   const time = (value) => clock(value.slice(11, 16))
 

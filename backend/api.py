@@ -9,6 +9,8 @@ from extensions import db
 from models import AuditLog, Patient, User
 
 STAFF = ("receptionist", "doctor", "nurse", "admin")
+# The languages of the website: English, Amharic, Afaan Oromo.
+LANGUAGES = ("en", "am", "om")
 
 
 class ApiError(Exception):

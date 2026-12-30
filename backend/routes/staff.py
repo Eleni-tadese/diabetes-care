@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 
 import clock
 from api import (AGE_GROUPS, GENDERS, STAFF, ApiError, audit, body, get_or_404, need,
-                 normalize_phone, read_birth_year, read_gender, roles_required)
+                 LANGUAGES, normalize_phone, read_birth_year, read_gender, roles_required)
 from extensions import db
 from models import (Appointment, ContactAttempt, Doctor, FollowUpPlan,
                     Notification, PasswordReset, Patient, User, WaitlistEntry)
@@ -69,7 +69,7 @@ def register_patient(user):
     full_name, contact = need(data, "full_name", "contact")
     contact = normalize_phone(contact)
     language = data.get("preferred_language", "en")
-    if language not in ("en", "am"):
+    if language not in LANGUAGES:
         raise ApiError(400, "bad_language", "Language must be en or am")
     if Patient.query.filter_by(contact=contact).first():
         raise ApiError(409, "phone_taken", "A patient with this phone number already exists")
@@ -90,7 +90,7 @@ def update_patient(user, patient_id):
     data = body()
     if data.get("full_name"):
         patient.full_name = data["full_name"].strip()
-    if data.get("preferred_language") in ("en", "am"):
+    if data.get("preferred_language") in LANGUAGES:
         patient.preferred_language = data["preferred_language"]
     if "gender" in data:
         patient.gender = read_gender(data)

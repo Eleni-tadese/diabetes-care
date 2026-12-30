@@ -68,12 +68,17 @@ def email_code(user, code):
     if not user.email or not mailer.is_configured():
         return False
     patient = Patient.query.filter_by(user_id=user.user_id).first()
-    amharic = patient is not None and patient.preferred_language == "am"
-    if amharic:
+    language = patient.preferred_language if patient is not None else "en"
+    if language == "am":
         subject = "የይለፍ ቃል ማደሻ ኮድ"
         text = (f"የይለፍ ቃል ማደሻ ኮድዎ፦ {code}\n\n"
                 "ኮዱ ለ30 ደቂቃ ይሠራል፤ አንድ ጊዜ ብቻ ጥቅም ላይ ይውላል።\n"
                 "ይህን ካልጠየቁ ይህን መልዕክት ችላ ይበሉ፤ የይለፍ ቃልዎ አልተቀየረም።")
+    elif language == "om":
+        subject = "Koodii haaromsa jecha icciitii"
+        text = (f"Koodiin haaromsa jecha icciitii keessanii: {code}\n\n"
+                "Daqiiqaa 30f hojjeta; al tokko qofa fayyada.\n"
+                "Kana yoo hin gaafanne ergaa kana dhiisaa; jechi icciitii keessan hin jijjiiramne.")
     else:
         subject = "Your password reset code"
         text = (f"Your password reset code is: {code}\n\n"

@@ -941,3 +941,25 @@ def test_brevo_is_used_when_its_key_is_present(monkeypatch):
     assert letter["sender"] == {"name": "Diabetes Care", "email": "clinic@example.com"}
     assert letter["to"] == [{"email": "helen@example.com"}]
     assert letter["subject"] == "Your code" and letter["textContent"] == "123456"
+
+
+def test_afaan_oromo_is_a_third_language(client):
+    """A patient who chooses Afaan Oromo gets messages in it, and the same
+    message can still be read in the other two languages."""
+    made = client.post("/api/auth/register", json={
+        "full_name": "Caaltuu", "phone": "0911000077", "password": "secret#1", "preferred_language": "om"})
+    assert made.status_code == 201
+    token = {"Authorization": "Bearer " + made.json["token"]}
+    booked = client.post("/api/appointments", headers=token, json={"doctor_id": 1, "start": MON_9})
+    assert booked.status_code == 201
+
+    def first_message(language):
+        return client.get("/api/notifications?lang=" + language, headers=token).json["items"][0]["message"]
+
+    assert "mirkanaa'eera" in first_message("om") and "A.L.I." in first_message("om")
+    assert "is confirmed" in first_message("en")
+    assert "ተረጋግጧል" in first_message("am")
+    # A language the system does not have is refused.
+    assert client.post("/api/auth/register", json={
+        "full_name": "X", "phone": "0911000078", "password": "secret#1",
+        "preferred_language": "fr"}).json["error"] == "bad_language"

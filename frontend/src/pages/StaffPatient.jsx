@@ -8,6 +8,7 @@ import AppointmentList from '../components/AppointmentList'
 import OfferCard from '../components/OfferCard'
 import ResetCode from '../components/ResetCode'
 import { Button, Card, Empty, ErrorNote, Field, Loaded, Notice, PageTitle, StatusBadge, inputClass } from '../components/ui'
+import { LANGUAGES } from '../i18n'
 import { useAction, useFormat, useLoad } from '../hooks'
 import { JoinWaitlist } from './Waitlist'
 
@@ -28,7 +29,7 @@ export default function StaffPatient() {
               patient.contact,
               patient.gender && t('patients.' + patient.gender),
               patient.age !== null && t('patients.years', { count: patient.age }),
-              patient.preferred_language === 'am' ? 'አማርኛ' : 'English',
+              LANGUAGES.find(({ code }) => code === patient.preferred_language)?.name,
               t(patient.has_account ? 'patients.hasAccount' : 'patients.noAccount'),
             ].filter(Boolean).join(' · ')}
             action={

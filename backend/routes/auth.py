@@ -5,15 +5,13 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import mailer
 import password_reset
-from api import (ApiError, audit, body, check_password, need, normalize_phone, read_birth_year,
+from api import (LANGUAGES, ApiError, audit, body, check_password, need, normalize_phone, read_birth_year,
                  read_gender, roles_required)
 from extensions import db
 from models import Doctor, Patient, User
 from serializers import doctor_json, patient_json
 
 bp = Blueprint("auth", __name__)
-
-LANGUAGES = ("en", "am")
 
 
 def clean_email(value):

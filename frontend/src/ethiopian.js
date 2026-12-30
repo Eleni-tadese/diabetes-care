@@ -17,6 +17,9 @@ export const MONTHS_AM = ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታ�
 // Part of the day, by the 24-hour clock: night 0-5, morning 6-11,
 // afternoon 12-17, evening 18-23.
 export const PERIODS_AM = ['ከሌሊቱ', 'ከጠዋቱ', 'ከቀኑ', 'ከምሽቱ']
+export const MONTHS_OM = ['Fuulbana', 'Onkololeessa', 'Sadaasa', 'Mudde', 'Amajjii', 'Guraandhala',
+  'Bitootessa', 'Eebla', 'Caamsaa', 'Waxabajjii', 'Adoolessa', 'Hagayya', 'Qaammee']
+export const PERIODS_OM = ['halkan', 'ganama', 'guyyaa', 'galgala']
 
 const ETHIOPIAN_EPOCH = 1723856 // day number of the day before Meskerem 1, year 1
 

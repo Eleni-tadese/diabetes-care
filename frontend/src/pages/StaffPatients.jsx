@@ -7,6 +7,7 @@ import { api, query } from '../api'
 import {
   Badge, Button, Card, Empty, ErrorNote, Field, FilterChips, GenderAge, Icon, Loaded, PageTitle, inputClass,
 } from '../components/ui'
+import { LANGUAGES } from '../i18n'
 import { useAction, useLoad } from '../hooks'
 
 const AGE_GROUPS = ['under18', '18to39', '40to59', '60plus']
@@ -106,8 +107,7 @@ export default function StaffPatients() {
             <GenderAge value={form} onChange={setForm} />
             <Field label={t('profile.language')}>
               <select className={inputClass} value={form.preferred_language} onChange={set('preferred_language')}>
-                <option value="am">አማርኛ</option>
-                <option value="en">English</option>
+                {LANGUAGES.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
               </select>
             </Field>
             <ErrorNote error={action.error} />

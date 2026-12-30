@@ -1,8 +1,9 @@
 // The building blocks every page is made of: buttons, cards, badges...
 // Their look follows the Stitch design. Keeping them here means the whole
 // site looks the same and a style change is made in one place.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LANGUAGES } from '../i18n'
 
 // An icon from Google's Material Symbols set, by name: <Icon name="home" />
 // The list of names is at https://fonts.google.com/icons
@@ -264,24 +265,59 @@ export function EmergencyNotice({ compact = false }) {
   )
 }
 
-// The English / Amharic switch: a pill with the chosen language filled in.
+// The language menu: a pill showing the chosen language; a click opens the
+// list of languages. It closes on a choice, a click elsewhere, or Escape.
 export function LanguageSwitch({ value, onChange }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef(null)
+  const current = LANGUAGES.find(({ code }) => code === value) || LANGUAGES[0]
+
+  useEffect(() => {
+    if (!open) return undefined
+    const outside = (event) => { if (!box.current?.contains(event.target)) setOpen(false) }
+    const escape = (event) => { if (event.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+
   return (
-    <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 p-1"
-      role="group" aria-label="Language">
-      {[['en', 'English'], ['am', 'አማርኛ']].map(([code, name]) => (
-        <button
-          key={code}
-          type="button"
-          lang={code}
-          aria-pressed={value === code}
-          onClick={() => onChange(code)}
-          className={`min-h-10 rounded-full px-3 font-medium transition ${
-            value === code ? 'bg-teal-700 text-white' : 'text-slate-600 hover:text-slate-900'}`}
-        >
-          {name}
-        </button>
-      ))}
+    <div ref={box} className="relative inline-block shrink-0 text-left">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Language"
+        onClick={() => setOpen(!open)}
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-3 pr-2 font-medium text-slate-700 transition hover:text-slate-900"
+      >
+        <Icon name="language" className="!text-[20px] text-teal-700" />
+        <span lang={current.code} className="sm:hidden">{current.short}</span>
+        <span lang={current.code} className="hidden sm:inline">{current.name}</span>
+        <Icon name="expand_more" className={`!text-[20px] transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <ul role="listbox" aria-label="Language"
+          className="rise absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+          {LANGUAGES.map(({ code, name }) => (
+            <li key={code} role="option" aria-selected={code === value}>
+              <button
+                type="button"
+                lang={code}
+                onClick={() => { setOpen(false); onChange(code) }}
+                className={`flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left font-medium transition hover:bg-slate-50 ${
+                  code === value ? 'text-teal-700' : 'text-slate-700'}`}
+              >
+                {name}
+                {code === value && <Icon name="check" className="!text-[20px]" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

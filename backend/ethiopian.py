@@ -18,8 +18,11 @@ MONTHS_AM = ["መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "�
              "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ"]
 # Part of the day, by the 24-hour clock: night 0-5, morning 6-11, afternoon
 # 12-17, evening 18-23.
+MONTHS_OM = ["Fuulbana", "Onkololeessa", "Sadaasa", "Mudde", "Amajjii", "Guraandhala",
+             "Bitootessa", "Eebla", "Caamsaa", "Waxabajjii", "Adoolessa", "Hagayya", "Qaammee"]
 PERIODS_EN = ["night", "morning", "afternoon", "evening"]
 PERIODS_AM = ["ከሌሊቱ", "ከጠዋቱ", "ከቀኑ", "ከምሽቱ"]
+PERIODS_OM = ["halkan", "ganama", "guyyaa", "galgala"]
 
 _ETHIOPIAN_EPOCH = 1723856  # day number of the day before Meskerem 1, year 1
 
@@ -54,6 +57,9 @@ def date_text(day, language):
     gregorian = day.strftime("%d %b %Y")
     if language == "am":
         return f"{MONTHS_AM[month - 1]} {number} ቀን {year} ዓ.ም ({gregorian})"
+    if language == "om":
+        # A.L.I. = Akka Lakkoofsa Itoophiyaatti (Ethiopian calendar)
+        return f"{MONTHS_OM[month - 1]} {number}, {year} A.L.I. ({gregorian})"
     return f"{gregorian} ({MONTHS_EN[month - 1]} {number}, {year} E.C.)"
 
 
@@ -65,5 +71,8 @@ def when_text(moment, language):
     if language == "am":
         return (f"{MONTHS_AM[month - 1]} {number} ቀን {year} ዓ.ም፣ "
                 f"{PERIODS_AM[part]} {hour}:{minute:02d} ({gregorian})")
+    if language == "om":
+        return (f"{MONTHS_OM[month - 1]} {number}, {year} A.L.I., "
+                f"{PERIODS_OM[part]} sa'aatii {hour}:{minute:02d} ({gregorian})")
     return (f"{gregorian} ({MONTHS_EN[month - 1]} {number}, {year} E.C., "
             f"{hour}:{minute:02d} in the {PERIODS_EN[part]} Ethiopian time)")

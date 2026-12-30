@@ -74,7 +74,7 @@ export function VisitorPage({ title, subtitle, cardTitle, children }) {
       {/* A dark veil over the photo keeps the white words readable. */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/65 via-black/55 to-black/70" />
 
-      <header className="shrink-0 px-3 pt-3">
+      <header className="relative z-20 shrink-0 px-3 pt-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
           {/* The name links back to the public front page. */}
           <Link to="/" className={`rounded-full p-1.5 sm:pr-4 ${glassDark}`} aria-label={t('common.appName')}>

@@ -182,7 +182,7 @@ export default {
         name: 'Patient journey',
         account: { title: 'Create your account', text: 'Register once with your name and phone number. No smartphone? Reception can book for you.' },
         slot: { title: 'Pick your clinic slot', text: 'Take the earliest free time across all doctors, or choose the doctor you prefer.' },
-        reminders: { title: 'Get your reminders', text: 'Receive reminders 2 days and 1 day before your visit, in English or Amharic.' },
+        reminders: { title: 'Get your reminders', text: 'Receive reminders 2 days and 1 day before your visit, in English, Amharic or Afaan Oromo.' },
       },
       staff: {
         name: 'Staff workflow',
@@ -567,7 +567,7 @@ export default {
     weak_password: 'Use at least 6 characters with a letter, a number and a symbol, for example abc12#. Capital letters are not needed.',
     phone_taken: 'This phone number is already registered.',
     username_taken: 'That username is already used.',
-    bad_language: 'Choose English or Amharic.',
+    bad_language: 'Choose English, Amharic or Afaan Oromo.',
     patient_required: 'Choose a patient first.',
     bad_slot_type: 'Unknown type of visit.',
     doctor_inactive: 'This doctor is not taking appointments.',
